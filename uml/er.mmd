@@ -1,0 +1,23 @@
+%% Tepabus v1.0 · Modelo E/R · TB-01 a TB-10 · fuente: sql/schema_v1.0.sql
+erDiagram
+  Ruta ||--|{ RutaParada : incluye
+  Parada ||--o{ RutaParada : integra
+  RutaParada ||--o{ Horario : programa
+  Ruta ||--o{ Camion : asigna
+  Camion ||--o{ PosicionGPS : registra
+  Camion ||--o| EmisorGPS : transmite
+  Camion ||--o{ EstimacionLlegada : estima
+  Parada ||--o{ EstimacionLlegada : destino
+  Ruta ||--o{ TarifaEstudiantil : publica
+  Ruta |o--o{ Reporte : refiere
+  Camion |o--o{ Reporte : refiere
+  Ruta { INTEGER idRuta PK TEXT codigo UK TEXT sentido INTEGER activa }
+  Parada { INTEGER idParada PK TEXT nombre REAL latitud REAL longitud }
+  RutaParada { INTEGER idRuta PK INTEGER idParada PK INTEGER orden }
+  Camion { INTEGER idCamion PK TEXT numeroUnidad UK INTEGER idRuta FK }
+  Horario { INTEGER idHorario PK INTEGER idRuta FK INTEGER idParada FK TEXT dia TEXT horaPrevista }
+  PosicionGPS { INTEGER idPosicion PK INTEGER idCamion FK INTEGER registradaEn REAL latitud REAL longitud REAL precisionM }
+  EstimacionLlegada { INTEGER idCamion PK INTEGER idParada PK INTEGER calculadaEn INTEGER llegadaEn INTEGER minutosRetraso }
+  Reporte { INTEGER idReporte PK INTEGER idRuta FK INTEGER idCamion FK TEXT tipo TEXT motivo TEXT mensaje TEXT estado TEXT folio }
+  TarifaEstudiantil { INTEGER idTarifa PK INTEGER idRuta FK INTEGER montoCentavos TEXT fuente INTEGER vigenteDesde INTEGER vigenteHasta }
+  EmisorGPS { INTEGER idEmisor PK INTEGER idCamion FK TEXT tokenHash UK INTEGER activo }

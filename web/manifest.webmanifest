@@ -1,0 +1,14 @@
+{
+  "name": "Tepabus",
+  "short_name": "Tepabus",
+  "description": "Ubicación en tiempo real de los camiones urbanos de Tepatitlán de Morelos.",
+  "lang": "es-MX",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f4",
+  "theme_color": "#1b9e4b",
+  "icons": [
+    { "src": "assets/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

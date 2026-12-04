@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#15803a">
+  <title>Tepabus · Emisor GPS de la unidad</title>
+  <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
+  <!--
+    UI-11 · Emisor GPS (DDS v1.0, RF-08 / HU-09 / CU-08).
+    Corre en el teléfono Android fijo en la unidad, conectado al cargador del camión.
+    El chofer no toca nada: quien instala escribe una sola vez la unidad y el token.
+    Cada 15 s arma una muestra {idCamion, registradaEn, latitud, longitud, precisionM, velocidadKmh}.
+    Sin servidor configurado (modo DEMO) solo muestra la muestra que enviaría.
+    Con servidor: POST {servidor}/telemetria con "Authorization: Bearer <token>" (contrato ITelemetria, DDS 3.2).
+  -->
+  <style>
+    :root { --verde: #15803a; --verde-suave: #e3f5e9; --texto: #1b221e; --suave: #5d6862; --borde: #d5ddd8;
+            --rojo: #b42318; --rojo-suave: #fde8e6; --ambar: #8a5a00; --ambar-suave: #fff4d6; --fondo: #f3f6f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); }
+    header { background: var(--verde); color: #fff; padding: 14px 16px; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 2px 0 0; font-size: .85rem; opacity: .9; }
+    main { max-width: 480px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+    .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 16px; }
+    .estado { border-radius: 14px; padding: 18px 16px; text-align: center; }
+    .estado .grande { font-size: 1.5rem; font-weight: 800; margin: 0; }
+    .estado .detalle { margin: 6px 0 0; font-size: .95rem; }
+    .ok { background: var(--verde-suave); color: var(--verde); }
+    .espera { background: var(--ambar-suave); color: var(--ambar); }
+    .error { background: var(--rojo-suave); color: var(--rojo); }
+    label { display: block; font-weight: 600; margin: 10px 0 4px; }
+    input { width: 100%; height: 44px; border: 1px solid var(--borde); border-radius: 10px; padding: 0 12px; font-size: 1rem; }
+    button { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--verde); color: #fff; font-size: 1rem; font-weight: 700; margin-top: 14px; cursor: pointer; }
+    button.secundario { background: var(--verde-suave); color: #116530; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #1f78d1; outline-offset: 2px; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: .95rem; }
+    dt { color: var(--suave); }
+    dd { margin: 0; font-weight: 600; }
+    pre { background: #1b221e; color: #e3f5e9; border-radius: 10px; padding: 12px; font-size: .8rem; overflow-x: auto; margin: 8px 0 0; }
+    .nota { font-size: .85rem; color: var(--suave); margin: 0; }
+    .demo { display: inline-block; background: #fff; color: var(--verde); border-radius: 6px; padding: 1px 6px; font-size: .75rem; font-weight: 800; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Emisor GPS <span id="insignia-demo" class="demo">DEMO</span></h1>
+    <p>Teléfono fijo en la unidad · el chofer no necesita tocarlo</p>
+  </header>
+
+  <main>
+    <section id="estado" class="estado espera" role="status" aria-live="polite">
+      <p class="grande" id="estado-titulo">Sin configurar</p>
+      <p class="detalle" id="estado-detalle">Escribe la unidad y el token una sola vez.</p>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-config">
+      <h2 id="t-config" style="margin:0;font-size:1.05rem">Configuración (solo al instalar)</h2>
+      <form id="form-config">
+        <label for="unidad">Número de unidad</label>
+        <input id="unidad" inputmode="numeric" required placeholder="Ej. 101" autocomplete="off">
+        <label for="token">Token de la unidad</label>
+        <input id="token" type="password" required placeholder="Lo entrega el equipo" autocomplete="off">
+        <label for="servidor">Servidor <span style="font-weight:400;color:var(--suave)">(vacío = modo DEMO)</span></label>
+        <input id="servidor" type="url" placeholder="https://tepabus.ejemplo.mx/api" autocomplete="off">
+        <button type="submit">Guardar e iniciar transmisión</button>
+      </form>
+      <button id="btn-detener" class="secundario" type="button" hidden>Detener transmisión</button>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="t-ultima">
+      <h2 id="t-ultima" style="margin:0 0 10px;font-size:1.05rem">Última muestra</h2>
+      <dl>
+        <dt>Muestras enviadas</dt><dd id="d-enviadas">0</dd>
+        <dt>Pendientes</dt><dd id="d-pendientes">0</dd>
+        <dt>Precisión</dt><dd id="d-precision">—</dd>
+        <dt>Hace</dt><dd id="d-hace">—</dd>
+      </dl>
+      <pre id="d-json" aria-label="Muestra en formato JSON">{ }</pre>
+    </section>
+
+    <p class="nota">Se envía una muestra cada 15 s. Si no hay señal se guardan hasta 40 muestras y se mandan al volver la conexión.
+      La pantalla se mantiene encendida mientras transmite. La ubicación del teléfono es la del camión; no se guarda quién maneja.</p>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+    const CADA_SEG = 15;            // DDS 3.3: el emisor manda cada 15 s; la UI consulta cada 30 s.
+    const MAX_PENDIENTES = 40;      // 10 min sin señal.
+    const $ = s => document.querySelector(s);
+    const leer = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+    const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };
+
+    let vigilancia = null, temporizador = null, bloqueo = null;
+    let ultimaPos = null, ultimaEnviadaEn = null, enviadas = 0;
+    const pendientes = [];
+
+    function estado(tipo, titulo, detalle) {
+      const caja = $('#estado');
+      caja.className = 'estado ' + tipo;
+      $('#estado-titulo').textContent = titulo;
+      $('#estado-detalle').textContent = detalle;
+    }
+
+    function config() {
+      return { unidad: leer('emisor-unidad'), token: leer('emisor-token'), servidor: leer('emisor-servidor') };
+    }
+
+    function muestra(pos) {
+      const c = pos.coords;
+      return {
+        idCamion: Number(config().unidad),
+        registradaEn: Math.floor(pos.timestamp / 1000),
+        latitud: Number(c.latitude.toFixed(6)),
+        longitud: Number(c.longitude.toFixed(6)),
+        precisionM: Math.round(c.accuracy),
+        velocidadKmh: c.speed == null ? null : Math.round(c.speed * 3.6)
+      };
+    }
+
+    async function enviar() {
+      if (!ultimaPos) { estado('espera', 'Esperando GPS…', 'El teléfono todavía no tiene ubicación.'); return; }
+      const m = muestra(ultimaPos);
+      if (pendientes.length && pendientes[pendientes.length - 1].registradaEn === m.registradaEn) return; // misma muestra
+      pendientes.push(m);
+      if (pendientes.length > MAX_PENDIENTES) pendientes.shift();
+      $('#d-json').textContent = JSON.stringify(m, null, 2);
+      $('#d-precision').textContent = m.precisionM + ' m';
+      const { servidor, token } = config();
+      if (!servidor) {                         // modo DEMO: no hay a dónde mandar
+        enviadas += pendientes.length; pendientes.length = 0; ultimaEnviadaEn = Date.now();
+        estado('ok', 'Transmitiendo (DEMO)', 'Unidad ' + config().unidad + ' · sin servidor configurado: la muestra solo se muestra aquí.');
+      } else {
+        try {
+          while (pendientes.length) {
+            const r = await fetch(servidor.replace(/\/$/, '') + '/telemetria', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+              body: JSON.stringify(pendientes[0])
+            });
+            if (r.status === 401) { estado('error', 'Token rechazado', 'Pide al equipo un token nuevo para esta unidad.'); return; }
+            if (!r.ok && r.status !== 409) throw new Error('HTTP ' + r.status);   // 409 = muestra duplicada, se descarta
+            pendientes.shift(); enviadas++;
+          }
+          ultimaEnviadaEn = Date.now();
+          estado('ok', 'Transmitiendo', 'Unidad ' + config().unidad + ' · cada ' + CADA_SEG + ' s');
+        } catch (e) {
+          estado('error', 'Sin conexión', 'Se guardan las muestras y se reintenta en ' + CADA_SEG + ' s.');
+        }
+      }
+      pintar();
+    }
+
+    function pintar() {
+      $('#d-enviadas').textContent = enviadas;
+      $('#d-pendientes').textContent = pendientes.length;
+      $('#d-hace').textContent = ultimaEnviadaEn ? Math.round((Date.now() - ultimaEnviadaEn) / 1000) + ' s' : '—';
+    }
+
+    async function mantenerPantalla() {
+      try { if ('wakeLock' in navigator) bloqueo = await navigator.wakeLock.request('screen'); } catch (e) { /* no soportado */ }
+    }
+
+    function iniciar() {
+      const { unidad, token, servidor } = config();
+      if (!unidad || !token) { estado('espera', 'Sin configurar', 'Escribe la unidad y el token una sola vez.'); return; }
+      $('#insignia-demo').hidden = !!servidor;
+      if (!('geolocation' in navigator)) { estado('error', 'Sin GPS', 'Este navegador no puede leer la ubicación.'); return; }
+      estado('espera', 'Esperando GPS…', 'Acepta el permiso de ubicación la primera vez.');
+      vigilancia = navigator.geolocation.watchPosition(
+        pos => { ultimaPos = pos; },
+        err => {
+          if (err.code === err.PERMISSION_DENIED) estado('error', 'Sin permiso de ubicación', 'Ajustes → Apps → Navegador → Permisos → Ubicación: «Permitir siempre».');
+          else estado('espera', 'Buscando señal GPS…', 'Si sigue así, revisa que el GPS esté encendido.');
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+      );
+      temporizador = setInterval(enviar, CADA_SEG * 1000);
+      setInterval(pintar, 1000);
+      mantenerPantalla();
+      $('#btn-detener').hidden = false;
+    }
+
+    function detener() {
+      if (vigilancia != null) navigator.geolocation.clearWatch(vigilancia);
+      clearInterval(temporizador);
+      if (bloqueo) bloqueo.release();
+      vigilancia = temporizador = bloqueo = null;
+      estado('espera', 'Transmisión detenida', 'Toca «Guardar e iniciar» para volver a transmitir.');
+      $('#btn-detener').hidden = true;
+    }
+
+    $('#form-config').addEventListener('submit', e => {
+      e.preventDefault();
+      guardar('emisor-unidad', $('#unidad').value.trim());
+      guardar('emisor-token', $('#token').value.trim());
+      guardar('emisor-servidor', $('#servidor').value.trim());
+      detener();
+      iniciar();
+    });
+    $('#btn-detener').addEventListener('click', detener);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && vigilancia != null) mantenerPantalla(); });
+
+    // RNF-02: tras reiniciar el teléfono, al abrir la página vuelve a transmitir sola.
+    const c = config();
+    $('#unidad').value = c.unidad; $('#servidor').value = c.servidor;
+    if (c.token) $('#token').placeholder = 'Guardado (escribe uno nuevo para cambiarlo)';
+    if (c.unidad && c.token) iniciar();
+  })();
+  </script>
+</body>
+</html>

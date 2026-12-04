@@ -1,0 +1,32 @@
+schema_v1.0.sql · SQLite 3.45.1 · 2026-11-30 20:41
+PASA  TEST-00  integrity_check sin errores
+PASA  TEST-00  foreign_key_check sin filas
+PASA  TEST-00  se crean las 10 tablas TB-01 a TB-10
+PASA  TEST-01  paradas de C01/01 en orden de recorrido
+PASA  TEST-01  una ruta no se crea activa
+PASA  TEST-01  activar ruta con 1 parada se rechaza
+PASA  TEST-01  orden repetido dentro de la ruta se rechaza
+PASA  TEST-02  muestra de hace 20 s queda vigente
+PASA  TEST-02  vista marca 'vigente' con 20 s
+PASA  TEST-02  vista marca 'desactualizada' con 75 s
+PASA  TEST-03  ETA de ejemplo = 6 min (06:48 -> 06:54)
+PASA  TEST-03  ETA a una parada ajena a la ruta se rechaza
+PASA  TEST-03  llegada anterior al cálculo se rechaza
+PASA  TEST-04  folio con formato REP-AAAA-NNNN
+PASA  TEST-04  mensaje de 5 caracteres se rechaza
+PASA  TEST-04  sugerencia con motivo se rechaza
+PASA  TEST-04  reporte nuevo queda 'recibido'
+PASA  TEST-04  cerrar sin respuesta se rechaza
+PASA  TEST-04  el estado no retrocede a 'recibido'
+PASA  TEST-05  tarifa con vigencia traslapada se rechaza
+PASA  TEST-05  tarifa vigente el 30/11/2026 = $5.00
+PASA  TEST-05  el 02/01/2027 no hay tarifa vigente (UI: «Tarifa por confirmar»)
+PASA  TEST-06  hora inválida 25:00 se rechaza
+PASA  TEST-06  horario en parada ajena a la ruta se rechaza
+PASA  TEST-06  retraso negativo se rechaza
+PASA  TEST-08  muestra duplicada (misma unidad e instante) se rechaza
+PASA  TEST-08  unidad sin emisor activo no puede enviar muestras
+PASA  TEST-08  latitud fuera de rango se rechaza
+PASA  TEST-08  tokenHash que no es SHA-256 se rechaza
+PASA  TEST-03  al reasignar la unidad se borran sus ETA anteriores
+Resultado: 30/30 pruebas pasan

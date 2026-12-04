@@ -1,0 +1,31 @@
+%% Tepabus v1.0 · Clases de diseño · DDS 4.1 (CL-01 a CL-13)
+classDiagram
+  class Ruta { +idRuta +codigo +sentido +activa +activar() +listarParadas() }
+  class Parada { +idParada +nombre +latitud +longitud +distanciaA(punto) }
+  class RutaParada { +idRuta +idParada +orden }
+  class Camion { +idCamion +numeroUnidad +idRuta +asignarRuta(ruta) +ultimaPosicion() }
+  class PosicionGPS { +idCamion +registradaEn +latitud +longitud +precisionM +esVigente(ahora) }
+  class EstimacionLlegada { +idCamion +idParada +calculadaEn +llegadaEn +minutosRetraso +minutosRestantes() }
+  class Horario { +idRuta +idParada +dia +horaPrevista +siguientePaso(fecha) }
+  class Reporte { +idReporte +tipo +motivo +mensaje +estado +folio +responder() +cerrar() }
+  class TarifaEstudiantil { +idRuta +montoCentavos +fuente +vigenteDesde +vigenteHasta +vigenteEn(fecha) }
+  class IngestaService { +recibir(muestra, token) }
+  class EmisorGPS { +idCamion +tokenHash +activo }
+  class EstimacionService { +calcularETA(camion, parada) +retraso(eta, horario) }
+  class PlanificadorService { +paradaMasCercana(punto) +rutasHacia(destino) }
+  class MiParada { +guardar(nombre) +leer() }
+  Ruta "1" -- "2..*" RutaParada
+  Parada "1" -- "0..*" RutaParada
+  Ruta "1" -- "0..*" Camion
+  RutaParada "1" -- "0..*" Horario
+  Camion "1" -- "0..*" PosicionGPS
+  Camion "1" -- "0..*" EstimacionLlegada
+  Parada "1" -- "0..*" EstimacionLlegada
+  Camion "1" -- "0..1" EmisorGPS
+  Ruta "1" -- "0..*" TarifaEstudiantil
+  Camion "0..1" -- "0..*" Reporte
+  IngestaService ..> EmisorGPS
+  IngestaService ..> PosicionGPS
+  EstimacionService ..> EstimacionLlegada
+  EstimacionService ..> Horario
+  PlanificadorService ..> Parada

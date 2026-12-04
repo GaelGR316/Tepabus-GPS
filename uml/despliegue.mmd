@@ -1,0 +1,15 @@
+%% Tepabus v1.0 · Despliegue del piloto · DDS 3.4
+flowchart LR
+  subgraph TP["Teléfono del pasajero"]
+    PWA["web/ (PWA) + service worker + localStorage"]
+  end
+  subgraph TU["Teléfono Android en la unidad (×1 a 3)"]
+    EMI["emisor.html"]
+  end
+  subgraph VPS["VPS Linux 1 vCPU / 1 GB"]
+    CAD["Caddy :443"] --> NODE["Node 20 + Express :3000"] --> DBF[("/data/tepabus.db")]
+  end
+  PWA -->|HTTPS 443| CAD
+  EMI -->|"HTTPS 443 · POST /telemetria"| CAD
+  PWA -->|teselas| TILES["Esri / OSM France"]
+  DEV["Equipo de desarrollo (GitHub)"] -->|"ssh + git pull"| VPS

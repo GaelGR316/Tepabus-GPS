@@ -1,0 +1,10 @@
+%% Tepabus v1.0 · Componentes (C4 nivel 2) · DDS 3.2
+flowchart LR
+  EST["Estudiante"] -->|usa| UI["CMP-01 UI pasajero (PWA)"]
+  INS["Instalador"] -->|configura| EM["CMP-05 Emisor GPS (emisor.html)"]
+  UI -->|"API-01 IPublica · HTTPS/JSON · 30 s"| API["CMP-02 API REST (Express)"]
+  EM -->|"API-02 ITelemetria · Bearer · 15 s"| API
+  API -->|llamada local| SRV["CMP-03 Servicios de dominio"]
+  SRV -->|"API-03 IRepositorios"| REP["CMP-04 Repositorios + SQLite"]
+  REP --> DB[("/data/tepabus.db")]
+  UI -->|"IMapaBase · teselas"| MAP["CMP-06 Proveedor de mapas (externo)"]

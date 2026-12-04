@@ -1,0 +1,25 @@
+﻿Status,Title,Date,Assignee,Evidence
+Terminado,Ficha 0 · registro inicial,20/08,Ambos,Ficha0_Equipo09_Tepabus.pdf
+Terminado,Actores y perfil de usuario,Sep,Ambos,GPS_Camiones_Jesus_y_Gael.pdf
+Terminado,Necesidades de estudiantes (Previo S04),17/09,Ambos,Previo_Sesion04.pdf
+Terminado,P04 ficha de arquitectura,06/10,Ambos,P04 (xlsx de cada integrante)
+Terminado,S09 historias HU-01…HU-05 y clases,27/10,Ambos,Sesion9_Tepabus.xlsx
+Terminado,"P05 diccionario, E/R y SQL v0.1",27/10,Jesús,EQUIPO_S11_P05_v0.1
+Terminado,B1 paquete de arquitectura y defensa,27/10,Ambos,EQUIPO_B1_PAQUETE_ARQ_v1.0.pdf
+Terminado,S15 flujos de consulta,03/11,Ambos,Equipo9_S15_Flujos_v0.1.pdf
+Terminado,Página web prototipo (10/10 pruebas),10/11,Gael,Pagina_Web/
+Terminado,S16 capa visual,11/11,Gael,Tepabus_S16_CapaVisual.pdf
+Terminado,Prototipo Figma y prueba con 3 usuarios,16/11,Gael,EQUIPO09_PROTOTIPO_USABILIDAD_v1.0.pdf
+Terminado,Evaluación heurística y de contraste,18/11,Ambos,Evaluacion_Heuristica_y_Accesibilidad.md
+Terminado,"B2 paquete UI/UX, informe y acta de crítica",19/11,Ambos,PaqueteUIUX_v1.0.pdf
+Terminado,Política de seguridad e inventario de activos,21/11,Ambos,TEPABUS-PSI-01
+Terminado,ERS v0.1 → v1.0,30/11,Jesús,EQUIPO9_ERS_Tepabus_v1.0.pdf
+Terminado,schema_v1.0.sql y 30 pruebas,30/11,Jesús,sql/probar_schema.py
+Terminado,HAL-01…HAL-06 en la web y emisor GPS,30/11,Gael,"web/ v1.1, emisor.html"
+Terminado,Matriz P07 y DDS v1.0,30/11,Ambos,Este documento
+Terminado,Respaldo de la demo (animación y PDF),02/12,Gael,demo_tepabus_respaldo.gif / .pdf
+En curso,Diapositivas y ensayo de 8 min,02/12,Ambos,EQUIPO9_P08_Presentacion_v1.0.pdf
+En curso,Publicar el repositorio con permiso de lectura,02/12,Gael,Enlace en la portada
+Bloqueado,Instalar el emisor en una unidad del piloto,—,Jesús,Espera teléfono y fecha con la empresa
+Bloqueado,Confirmar horarios y tarifa oficiales,—,Jesús,Respuesta de la empresa
+Bloqueado,Contratar VPS y dominio,—,Gael,Sin presupuesto asignado
